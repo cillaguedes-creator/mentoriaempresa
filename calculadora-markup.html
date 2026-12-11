@@ -73,7 +73,7 @@ footer a{color:var(--ink);font-weight:500;text-decoration-color:var(--accent);te
 .gate h2 em{color:var(--accent)}
 .gate p{margin:0;color:var(--soft)}
 .gate label.campo{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
-.gate input[type=tel],.gate input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.gate input[type=text],.gate input[type=tel],.gate input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
 .gate .ok{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;color:var(--soft);cursor:pointer}
 .gate .ok input{margin-top:3px;flex:0 0 auto;accent-color:var(--accent)}
 .gate button{width:100%;margin-top:18px;border:0;background:var(--dark);color:var(--on-dark);font:500 16px var(--sans);padding:14px;border-radius:30px;cursor:pointer}
@@ -96,7 +96,9 @@ body:not(.liberado) .wrap > .grid,body:not(.liberado) .wrap > section,body:not(.
   <form class="gate" id="gate" novalidate>
     <div class="g-k">Acesso gratuito</div>
     <h2>Libere a sua <em>Calculadora de Markup</em></h2>
-    <p>Deixe seu WhatsApp e seu melhor e-mail para descobrir agora o preço certo do seu produto.</p>
+    <p>Deixe seu nome, seu WhatsApp e seu melhor e-mail para descobrir agora o preço certo do seu produto.</p>
+    <label class="campo" for="nome">Seu nome</label>
+    <input id="nome" type="text" autocomplete="name" placeholder="Seu nome" required>
     <label class="campo" for="cel">WhatsApp com DDD</label>
     <input id="cel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999" required>
     <label class="campo" for="mail">Seu melhor e-mail</label>
@@ -234,19 +236,25 @@ calc();
 /* ===== Cadastro =====
    Mesmo Google Forms da Compra com estratégia e do Mapa da Escala (WhatsApp e E-mail). */
 (function(){
-  const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSfRWPZgKUJTnITkxr0KCPQxVPyDad2fNqxR-7WY--SaP2qzOg/formResponse',cel:'entry.2043570853',mail:'entry.8338373'};
+  const FORM={
+  url:'https://docs.google.com/forms/d/e/1FAIpQLSceYfd-ugumupCKaOK9AzULuim47NCPGrgZ_niKNXmgNCHeRw/formResponse', // Leads das Ferramentas
+  nome:'entry.2037215943',cel:'entry.973610940',mail:'entry.410506330',origem:'entry.2011454647'
+};
+const ENVIAR_FERRAMENTA=false; // ligar quando a pergunta "Ferramenta" for do tipo Resposta curta
   const CHAVE='pri_markup_liberado';
   const $=id=>document.getElementById(id);
   function liberar(){document.body.classList.add('liberado')}
   try{if(localStorage.getItem(CHAVE))liberar()}catch(e){}
   $('gate').addEventListener('submit',ev=>{
     ev.preventDefault();
+    const nome=$('nome').value.trim();
     const cel=$('cel').value.replace(/\D/g,''),mail=$('mail').value.trim(),erro=$('erro');
+    if(nome.length<2){(document.getElementById('erro')).textContent='Conta pra mim o seu nome.';return}
     if(cel.length<10||cel.length>13){erro.textContent='Confira o WhatsApp: coloque o DDD e o número.';return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){erro.textContent='Confira o e-mail.';return}
     if(!$('aceite').checked){erro.textContent='Marque a autorização para continuar.';return}
     erro.textContent='';
-    const d=new FormData();d.append(FORM.cel,cel);d.append(FORM.mail,mail);
+    const d=new FormData();d.append(FORM.nome,nome);d.append(FORM.cel,cel);d.append(FORM.mail,mail);if(ENVIAR_FERRAMENTA)d.append(FORM.origem,'Calculadora de Markup');
     fetch(FORM.url,{method:'POST',mode:'no-cors',body:d}).catch(()=>{});
     try{localStorage.setItem(CHAVE,'1')}catch(e){}
     liberar();window.scrollTo({top:0,behavior:'smooth'});

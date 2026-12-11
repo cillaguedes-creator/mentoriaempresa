@@ -89,7 +89,9 @@ footer a{color:var(--marrom);font-weight:600}
   <form class="gate" id="gate" novalidate>
     <div class="kicker">Acesso gratuito</div>
     <h2>Libere as <em>calculadoras</em></h2>
-    <p>Deixe seu WhatsApp e seu melhor e-mail para usar a ferramenta agora.</p>
+    <p>Deixe seu nome, seu WhatsApp e seu melhor e-mail para usar a ferramenta agora.</p>
+    <label for="nome">Seu nome</label>
+    <input id="nome" type="text" autocomplete="name" placeholder="Seu nome" required>
     <label for="cel">WhatsApp com DDD</label>
     <input id="cel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999" required>
     <label for="mail">Seu melhor e-mail</label>
@@ -182,19 +184,25 @@ calc1();calc2();
 /* ===== Cadastro =====
    Para receber os contatos numa planilha, crie um Google Forms com 2 perguntas
    (WhatsApp e E-mail) e cole abaixo o endereço de envio e os códigos dos campos. */
-const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSfRWPZgKUJTnITkxr0KCPQxVPyDad2fNqxR-7WY--SaP2qzOg/formResponse',cel:'entry.2043570853',mail:'entry.8338373'}; // ex.: url:'https://docs.google.com/forms/d/e/XXXX/formResponse', cel:'entry.111', mail:'entry.222'
+const FORM={
+  url:'https://docs.google.com/forms/d/e/1FAIpQLSceYfd-ugumupCKaOK9AzULuim47NCPGrgZ_niKNXmgNCHeRw/formResponse', // Leads das Ferramentas
+  nome:'entry.2037215943',cel:'entry.973610940',mail:'entry.410506330',origem:'entry.2011454647'
+};
+const ENVIAR_FERRAMENTA=false; // ligar quando a pergunta "Ferramenta" for do tipo Resposta curta
 const CHAVE='pri_compra_estrategia_liberado';
 function liberar(){document.body.classList.add('liberado')}
 if(localStorage.getItem(CHAVE))liberar();
 $('#gate').addEventListener('submit',ev=>{
   ev.preventDefault();
+  const nome=$('#nome').value.trim();
   const cel=$('#cel').value.replace(/\D/g,''),mail=$('#mail').value.trim();
   const erro=$('#erro');
+  if(nome.length<2){(document.getElementById('erro')).textContent='Conta pra mim o seu nome.';return}
   if(cel.length<10||cel.length>13){erro.textContent='Confira o WhatsApp: coloque o DDD e o número.';return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){erro.textContent='Confira o e-mail.';return}
   if(!$('#aceite').checked){erro.textContent='Marque a autorização para continuar.';return}
   erro.textContent='';
-  if(FORM.url){const d=new FormData();d.append(FORM.cel,cel);d.append(FORM.mail,mail);
+  if(FORM.url){const d=new FormData();d.append(FORM.nome,nome);d.append(FORM.cel,cel);d.append(FORM.mail,mail);if(ENVIAR_FERRAMENTA)d.append(FORM.origem,'Compra com estratégia');
     fetch(FORM.url,{method:'POST',mode:'no-cors',body:d}).catch(()=>{});}
   localStorage.setItem(CHAVE,'1');liberar();window.scrollTo({top:$('#calc1').offsetTop-10,behavior:'smooth'});
 });
