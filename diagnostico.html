@@ -708,6 +708,15 @@
   .gate .erro{color:#9a3d1c;font-size:14px;margin-top:10px;min-height:1em}
   body:not(.liberado) main.page-body > :not(#gate){display:none!important}
   .liberado #gate{display:none}
+
+  /* ===== Enviar para a Pri ===== */
+  .zap-section{background:var(--brown-dark);border-radius:16px;padding:1.75rem 2rem;margin-bottom:2rem;text-align:center;color:var(--gold-ultra-pale)}
+  .zap-section .z-eyebrow{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold-light);margin-bottom:6px}
+  .zap-section .z-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:600;line-height:1.2;margin-bottom:.5rem}
+  .zap-section p{font-size:14px;color:#E9DCC0;line-height:1.7;font-weight:300;max-width:520px;margin:0 auto}
+  .zap-btn{display:inline-block;margin-top:1.25rem;border:0;background:#25D366;color:#0B2A17;font:600 16px 'DM Sans',sans-serif;padding:14px 26px;border-radius:30px;cursor:pointer}
+  .zap-btn:hover{filter:brightness(1.05)}
+  .zap-msg{font-size:13px;color:var(--gold-light);margin-top:10px;min-height:1em}
 </style>
 </head>
 <body>
@@ -878,6 +887,16 @@
       </div>
     </div>
     <div style="text-align:center; margin-top:1rem;" id="delta-section"></div>
+  </div>
+
+  <!-- ENVIAR PARA A PRI -->
+  <div class="zap-section no-print" id="zap-section">
+    <div class="z-eyebrow">Próximo passo</div>
+    <div class="z-title">Envie o seu resultado para a Pri</div>
+    <p>Terminou? Toque no botão e o seu diagnóstico vai pronto para o meu WhatsApp, com a sua pontuação, os pontos fortes e os focos prioritários. Eu leio com carinho e te respondo com um direcionamento para o seu negócio.</p>
+    <button type="button" class="zap-btn" onclick="enviarParaPri()">💬 Enviar meu diagnóstico para a Pri</button>
+    <div class="zap-msg" id="zap-msg" role="status"></div>
+    <p style="font-size:12px;margin-top:10px;opacity:.8">Suas respostas ficam salvas neste aparelho. Se sair da página, é só voltar pelo mesmo link.</p>
   </div>
 
   <!-- SAVE SECTION -->
@@ -1478,6 +1497,65 @@ updateRadar();
     const dono=$('biz-owner');if(dono&&!dono.value)dono.value=nome;
     liberar();window.scrollTo({top:0,behavior:'smooth'});
   });
+})();
+</script>
+<script>
+/* ===== Salvamento automático + envio para o WhatsApp da Pri ===== */
+(function(){
+  const CHAVE='pri_diagnostico_dados';
+  const CAMPOS=['biz-owner','biz-name','biz-type','biz-segment','biz-age','biz-team'];
+  function guardar(){
+    try{
+      const biz={};CAMPOS.forEach(id=>{const el=document.getElementById(id);if(el)biz[id]=el.value});
+      localStorage.setItem(CHAVE,JSON.stringify({scores,biz,snapshots}));
+    }catch(e){}
+  }
+  window.guardarDiagnostico=guardar;
+  function restaurar(){
+    let d=null;try{d=JSON.parse(localStorage.getItem(CHAVE))}catch(e){}
+    if(!d)return;
+    if(d.biz)CAMPOS.forEach(id=>{const el=document.getElementById(id);if(el&&d.biz[id])el.value=d.biz[id]});
+    if(d.scores)allDims.forEach(dim=>{
+      const v=+d.scores[dim.id]||0;const sl=document.getElementById('slider-'+dim.id);
+      if(sl){sl.value=v;try{updateDim(dim.id,v)}catch(e){scores[dim.id]=v}}
+    });
+    if(d.snapshots){snapshots.before=d.snapshots.before||null;snapshots.after=d.snapshots.after||null;try{renderSnapshots()}catch(e){}}
+  }
+  restaurar();
+  document.addEventListener('input',guardar);
+  document.addEventListener('change',guardar);
+  const _snap=window.saveSnapshot;window.saveSnapshot=function(t){_snap(t);guardar()};
+  const _reset=window.resetAll;window.resetAll=function(){_reset();guardar()};
+
+  window.enviarParaPri=function(){
+    const total=Object.values(scores).reduce((a,b)=>a+b,0);
+    const msg=document.getElementById('zap-msg');
+    if(total===0){msg.textContent='Avalie as 12 dimensões antes de enviar.';document.getElementById('dimensions-container').scrollIntoView({behavior:'smooth'});return}
+    msg.textContent='';
+    const pct=Math.round(total/120*100);
+    const {label}=classify(pct);
+    const b=getBizInfo();
+    const ord=allDims.map(x=>({...x,score:scores[x.id]})).sort((a,c)=>c.score-a.score);
+    const fortes=ord.slice(0,3).filter(x=>x.score>=5);
+    const focos=ord.slice().reverse().slice(0,3).filter(x=>x.score<8);
+    const L=[];
+    L.push('Oi, Pri! Acabei de fazer o Diagnóstico Empresarial 📊');L.push('');
+    if(b.owner)L.push('👤 '+b.owner);
+    if(b.name)L.push('🏢 '+b.name+(b.segment?' ('+b.segment+')':''));
+    if(b.type)L.push('📦 '+b.type);
+    if(b.age)L.push('⏳ '+b.age);
+    if(b.team)L.push('👥 Equipe: '+b.team);
+    L.push('');
+    L.push('*Resultado: '+total+' de 120 ('+pct+'%)*');
+    L.push('Classificação: '+label);
+    if(fortes.length){L.push('');L.push('✅ Pontos fortes:');fortes.forEach(x=>L.push('• '+x.name+': '+x.score+'/10'))}
+    if(focos.length){L.push('');L.push('🎯 Focos prioritários:');focos.forEach(x=>L.push('• '+x.name+': '+x.score+'/10'))}
+    L.push('');L.push('Notas das 12 dimensões:');
+    allDims.forEach(x=>L.push('• '+x.name+': '+scores[x.id]));
+    L.push('');L.push('Quero conversar sobre o meu resultado!');
+    guardar();
+    window.open('https://wa.me/5521975558000?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
+  };
 })();
 </script>
 </body>
