@@ -692,6 +692,22 @@
     .name-input-row { flex-direction: column; }
     .header-title { font-size: 28px; }
   }
+
+  /* ===== Cadastro (porta de entrada) ===== */
+  .gate{background:#fff;border:1px solid var(--cream-border);border-radius:16px;padding:1.75rem 2rem;margin:0 auto 2rem;max-width:560px}
+  .gate .g-kicker{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold-mid);margin-bottom:6px}
+  .gate h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:600;color:var(--text-primary);line-height:1.2;margin-bottom:.5rem}
+  .gate h2 em{color:var(--gold-mid)}
+  .gate p{font-size:14px;color:var(--text-secondary);line-height:1.7;font-weight:300}
+  .gate label.campo{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-mid);display:block;margin:1rem 0 6px}
+  .gate label.campo small{text-transform:none;letter-spacing:0;color:var(--text-muted)}
+  .gate input[type=text],.gate input[type=tel],.gate input[type=email]{width:100%;padding:.75rem .9rem;border:1px solid var(--cream-border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:16px;color:var(--text-primary);background:var(--cream-bg)}
+  .gate .ok{display:flex;gap:10px;align-items:flex-start;margin-top:1.1rem;font-size:13px;color:var(--text-muted);cursor:pointer;line-height:1.5}
+  .gate .ok input{margin-top:3px;flex:0 0 auto;accent-color:var(--gold-mid)}
+  .gate button{width:100%;margin-top:1.25rem;border:0;background:var(--brown-dark);color:var(--gold-ultra-pale);font:500 16px 'DM Sans',sans-serif;padding:14px;border-radius:30px;cursor:pointer}
+  .gate .erro{color:#9a3d1c;font-size:14px;margin-top:10px;min-height:1em}
+  body:not(.liberado) main.page-body > :not(#gate){display:none!important}
+  .liberado #gate{display:none}
 </style>
 </head>
 <body>
@@ -706,6 +722,23 @@
 
 <!-- BODY -->
 <main class="page-body">
+
+  <!-- CADASTRO -->
+  <form class="gate" id="gate" novalidate>
+    <div class="g-kicker">Acesso gratuito</div>
+    <h2>Libere o seu <em>Diagnóstico Empresarial</em></h2>
+    <p>Deixe seu nome e seu WhatsApp para fazer a radiografia do seu negócio em 12 dimensões, com resultado na hora.</p>
+    <label class="campo" for="g-nome">Seu nome</label>
+    <input id="g-nome" type="text" autocomplete="name" placeholder="Seu nome" required>
+    <label class="campo" for="g-cel">WhatsApp com DDD</label>
+    <input id="g-cel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999" required>
+    <label class="campo" for="g-mail">Seu melhor e-mail <small>(opcional)</small></label>
+    <input id="g-mail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com">
+    <label class="ok"><input type="checkbox" id="g-aceite" required> <span>Autorizo a Priscilla Guedes a me enviar conteúdos e novidades por WhatsApp e e-mail. Posso pedir para sair a qualquer momento.</span></label>
+    <div class="erro" id="g-erro" role="alert"></div>
+    <button type="submit">Quero fazer meu diagnóstico</button>
+  </form>
+
 
   <!-- INTRO EXPLICATIVA -->
   <div style="background:#fff;border:1px solid var(--cream-border);border-radius:16px;padding:1.75rem 2rem;margin-bottom:2rem;">
@@ -1420,6 +1453,32 @@ function setTodayDate() {
 buildDimensions();
 setTodayDate();
 updateRadar();
+</script>
+<script>
+/* ===== Cadastro =====
+   Google Forms "Diagnóstico Empresarial": Nome, WhatsApp, E-mail. */
+(function(){
+  const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSc5Y4w1kT-g495fBsb6UY2D1HxVznMw73OeJEsva0yI18Ap8g/formResponse',
+    nome:'entry.74999364',cel:'entry.880550306',mail:'entry.48315005'};
+  const CHAVE='pri_diagnostico_liberado';
+  const $=id=>document.getElementById(id);
+  function liberar(){document.body.classList.add('liberado')}
+  try{if(localStorage.getItem(CHAVE))liberar()}catch(e){}
+  $('gate').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const nome=$('g-nome').value.trim(),cel=$('g-cel').value.replace(/\D/g,''),mail=$('g-mail').value.trim(),erro=$('g-erro');
+    if(nome.length<2){erro.textContent='Conta pra mim o seu nome.';return}
+    if(cel.length<10||cel.length>13){erro.textContent='Confira o WhatsApp: coloque o DDD e o número.';return}
+    if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){erro.textContent='Confira o e-mail.';return}
+    if(!$('g-aceite').checked){erro.textContent='Marque a autorização para continuar.';return}
+    erro.textContent='';
+    const d=new FormData();d.append(FORM.nome,nome);d.append(FORM.cel,cel);if(mail)d.append(FORM.mail,mail);
+    fetch(FORM.url,{method:'POST',mode:'no-cors',body:d}).catch(()=>{});
+    try{localStorage.setItem(CHAVE,'1')}catch(e){}
+    const dono=$('biz-owner');if(dono&&!dono.value)dono.value=nome;
+    liberar();window.scrollTo({top:0,behavior:'smooth'});
+  });
+})();
 </script>
 </body>
 </html>
