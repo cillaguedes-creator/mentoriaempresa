@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mapa da Escala 5x2 | Pri Guedes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#faf1e7;
+  --paper:#fffaf4;
+  --ink:#3b2a1e;
+  --ink-soft:#6f5a48;
+  --line:#e6d6c3;
+  --accent:#a8784a;
+  --accent-soft:#f1e2cf;
+  --brown:#5a3e2b;
+  --off-bg:#efe6da;
+  --off-ink:#8a7663;
+  --ok:#3f7a4f; --ok-bg:#e3efe3;
+  --warn:#a3561d; --warn-bg:#f8e4d2;
+  --f-display:"Fraunces", Georgia, "Times New Roman", serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#1f1814; --paper:#2a211b; --ink:#f3e8dc; --ink-soft:#c9b7a5; --line:#43362c;
+  --accent:#d2a676; --accent-soft:#3a2d22; --brown:#e8cfb2; --off-bg:#332820; --off-ink:#a8937f;
+  --ok:#8fc79c; --ok-bg:#23342a; --warn:#f0a56a; --warn-bg:#3d2a1c; color-scheme:dark;}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 56px}
+[hidden]{display:none!important}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:var(--f-display);font-weight:650;font-size:clamp(30px,6vw,44px);line-height:1.05;margin:6px 0 10px;color:var(--brown);text-wrap:balance}
+.lead{max-width:62ch;color:var(--ink-soft);margin:0}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--brown);font-weight:600}
+
+/* ===== Cadastro (porta de entrada) ===== */
+.gate{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px 20px;max-width:560px;width:100%}
+.gate .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px}
+.gate h2{font-size:26px;margin-bottom:8px}
+.gate h2 em{color:var(--accent);font-style:italic}
+.gate p{margin:0 0 6px;color:var(--ink-soft)}
+.gate label.campo{display:block;font-size:14px;font-weight:600;margin:14px 0 4px;color:var(--brown)}
+.gate input[type=tel],.gate input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.gate .ok{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;color:var(--ink-soft);cursor:pointer}
+.gate .ok input{margin-top:3px;flex:0 0 auto}
+.gate button{width:100%;margin-top:18px;border:0;background:var(--brown);color:var(--bg);font:700 16px var(--f-body);padding:14px;border-radius:30px;cursor:pointer}
+.gate .erro{color:var(--warn);font-size:14px;margin-top:10px;min-height:1em}
+.bloq{display:none;flex-direction:column;gap:28px}
+.liberado .bloq{display:flex}
+.liberado .gate{display:none}
+
+section.step{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px}
+.step-head{display:flex;align-items:baseline;gap:12px}
+.step-n{font-family:var(--f-display);font-size:28px;color:var(--accent);line-height:1}
+h2{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0;color:var(--brown)}
+.hint{font-size:13px;color:var(--ink-soft);margin:0}
+
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.day.closed{background:var(--off-bg)}
+.day-top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.times{display:flex;gap:6px;align-items:center;font-size:13px}
+.times input{width:100%;min-width:0}
+.day.closed .times,.day.closed .peak{opacity:.4;pointer-events:none}
+label.toggle{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+input[type=time],input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.field input{width:120px}
+.field.company input{width:100%;max-width:420px;font-size:16px;padding:9px 12px}
+
+.team{display:flex;flex-direction:column;gap:8px}
+.person{display:flex;gap:8px;align-items:center}
+.person input{flex:1;min-width:0}
+button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.primary{background:var(--brown);color:var(--bg);border-color:var(--brown)}
+button.ghost{border-style:dashed;align-self:flex-start}
+button.x{padding:6px 10px;color:var(--ink-soft)}
+
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg)}
+.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:700}
+.stat .v{font-family:var(--f-display);font-size:30px;color:var(--brown);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .s{font-size:13px;color:var(--ink-soft)}
+.stat.alert{border-color:var(--warn);background:var(--warn-bg)}
+.stat.good{border-color:var(--ok);background:var(--ok-bg)}
+
+.grid-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:13px}
+th{font-weight:700;color:var(--ink-soft);background:var(--bg)}
+th.peak-col{color:var(--accent)}
+td.name{text-align:left;font-weight:700;white-space:nowrap;padding-left:12px}
+td.cell button{width:100%;padding:7px 4px;font-size:12px;border-radius:6px}
+td.cell button.work{background:var(--accent-soft);border-color:transparent;color:var(--brown)}
+td.cell button.off{background:var(--off-bg);border-color:transparent;color:var(--off-ink)}
+td.cell button.closed{background:transparent;border:1px dashed var(--line);color:var(--off-ink);cursor:default}
+td.hrs{font-weight:700}
+td.hrs.bad{color:var(--warn)}
+tr.cover td{background:var(--bg);font-weight:700}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.mute{color:var(--off-ink)}
+
+.alerts{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.alerts li{font-size:14px;padding:8px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn)}
+.alerts li.ok{background:var(--ok-bg);color:var(--ok)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#copied{font-size:13px;color:var(--ok)}
+textarea#copytext{width:100%;min-height:140px;font:13px/1.5 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.proxima{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;text-align:center}
+.proxima p{color:var(--ink-soft);margin:6px 0 12px}
+.btn{display:inline-block;background:var(--brown);color:var(--bg)!important;text-decoration:none;padding:13px 22px;border-radius:30px;font-weight:700}
+footer{font-size:13px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+footer strong{color:var(--brown)}
+.example{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+@media (prefers-reduced-motion:no-preference){button{transition:background .15s, transform .1s}button:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Priscilla Guedes Mentoria</div>
+    <h1>Mapa da Escala 5x2</h1>
+    <p class="lead">Coloque o horário da sua loja e o nome da sua equipe. O mapa distribui as duas folgas de cada pessoa, mostra se algum dia fica descoberto e faz a conta de quantas pessoas a sua loja precisa na nova regra.</p>
+    <div class="rules">
+      <span class="chip">Vale a partir de 16/12/2026</span>
+      <span class="chip">Até 42 horas por semana</span>
+      <span class="chip">2 folgas por semana</span>
+      <span class="chip">Domingo como folga preferencial</span>
+    </div>
+  </header>
+
+  <form class="gate" id="gate" novalidate>
+    <div class="kicker">Acesso gratuito</div>
+    <h2>Libere o seu <em>Mapa da Escala</em></h2>
+    <p>Deixe seu WhatsApp e seu melhor e-mail para montar a escala da sua equipe agora.</p>
+    <label class="campo" for="cel">WhatsApp com DDD</label>
+    <input id="cel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999" required>
+    <label class="campo" for="mail">Seu melhor e-mail</label>
+    <input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>
+    <label class="ok"><input type="checkbox" id="aceite" required> <span>Autorizo a Priscilla Guedes a me enviar conteúdos e novidades por WhatsApp e e-mail. Posso pedir para sair a qualquer momento.</span></label>
+    <div class="erro" id="erro" role="alert"></div>
+    <button type="submit">Quero montar minha escala</button>
+  </form>
+
+  <div class="bloq">
+  <section class="step" aria-labelledby="s1" id="passo1">
+    <div class="step-head"><span class="step-n">1</span><h2 id="s1">Sua loja</h2></div>
+    <label class="field company" for="company">Nome da sua empresa
+      <input type="text" id="company" placeholder="Ex.: Ateliê Flor de Linho" autocomplete="organization">
+    </label>
+    <p class="hint">Marque os dias abertos, o horário de cada um e os dias de pico (neles o mapa evita dar folga). <span class="example">Preenchido com exemplo</span></p>
+    <div class="days" id="days"></div>
+    <div class="row">
+      <label class="field" for="minStaff">Pessoas na empresa ao mesmo tempo
+        <input type="number" id="minStaff" min="1" max="20" step="1">
+      </label>
+      <label class="field" for="dayHours">Horas de trabalho por dia, por pessoa
+        <input type="number" id="dayHours" min="4" max="10" step="0.5">
+      </label>
+    </div>
+    <p class="hint">8 horas por dia é o limite comum da CLT. Com 5 dias de 8 horas, cada pessoa faz 40 horas, dentro do limite de 42. Acordos de compensação podem mudar isso: confirme com a sua contadora.</p>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <div class="step-head"><span class="step-n">2</span><h2 id="s2">Sua equipe</h2></div>
+    <p class="hint">Um nome por linha. Os nomes de exemplo podem ser trocados.</p>
+    <div class="team" id="team"></div>
+    <button class="ghost" id="addPerson" type="button">+ Adicionar pessoa</button>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <div class="step-head"><span class="step-n">3</span><h2 id="s3">A semana montada<span id="companyTitle"></span></h2></div>
+    <div class="summary" id="summary"></div>
+    <p class="hint">Toque em qualquer dia para trocar entre trabalho e folga. Os avisos abaixo se atualizam na hora.</p>
+    <div class="grid-wrap"><table id="grid" aria-label="Mapa da escala da semana"></table></div>
+    <ul class="alerts" id="alerts"></ul>
+    <div class="actions">
+      <button class="primary" id="copyBtn" type="button">Copiar escala para o WhatsApp</button>
+      <button id="pdfBtn" type="button" hidden>Salvar em PDF</button>
+      <button id="regen" type="button">Redistribuir folgas</button>
+      <span id="copied" role="status"></span>
+    </div>
+    <textarea id="copytext" readonly hidden aria-label="Texto da escala para copiar"></textarea>
+  </section>
+
+  <div class="proxima">
+    <h2>Gostou do mapa?</h2>
+    <p>Me chama no WhatsApp que eu te aviso quando sair a próxima ferramenta.</p>
+    <a class="btn" href="https://wa.me/5521975558000?text=Oi%2C%20Pri!%20Usei%20o%20Mapa%20da%20Escala%205x2%20e%20quero%20receber%20as%20pr%C3%B3ximas%20ferramentas%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero receber</a>
+  </div>
+  </div>
+
+  <footer>
+    <div><strong>Antes de fixar a escala no mural:</strong> este mapa é uma ferramenta de organização, não uma orientação jurídica. Intervalo de almoço, férias, acordo coletivo da sua categoria e banco de horas mudam os detalhes. Leve o mapa para a sua contadora.</div>
+    <div>Regras de acordo com a emenda que acaba com a escala 6x1, publicada em 16/10/2026. O decreto com a regulamentação ainda pode trazer ajustes.</div>
+    <div>Priscilla Guedes Mentoria · @priguedesoficial</div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script>
+const DAYS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const DAYS_FULL=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+const KEY="mapa-escala-5x2-v1";
+const WEEK_LIMIT=42, OFFS=2;
+
+const defaults=()=>({
+  days:DAYS.map((d,i)=>({open:i<6,start:"10:00",end:i===5?"18:00":"20:00",peak:i===4||i===5})),
+  minStaff:2, dayHours:8,
+  team:["Ana (exemplo)","Bia (exemplo)","Carla (exemplo)","Duda (exemplo)"],
+  plan:null
+});
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!Array.isArray(S.days)||S.days.length!==7)S=defaults();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const hoursOf=d=>{if(!d.open)return 0;const[a,b]=[d.start,d.end].map(t=>{const[h,m]=(t||"0:0").split(":").map(Number);return h+(m||0)/60});return Math.max(0,b-a)};
+const fmtH=h=>{const r=Math.round(h*60);const hh=Math.floor(r/60),mm=r%60;return mm?`${hh}h${String(mm).padStart(2,"0")}`:`${hh}h`};
+const fmtN=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:1});
+
+/* ---------- Passo 1: dias ---------- */
+function renderDays(){
+  const el=document.getElementById("days");el.innerHTML="";
+  S.days.forEach((d,i)=>{
+    const box=document.createElement("div");box.className="day"+(d.open?"":" closed");
+    box.innerHTML=`
+      <div class="day-top"><span>${DAYS_FULL[i]}</span>
+        <label class="toggle" for="open${i}"><input type="checkbox" id="open${i}" ${d.open?"checked":""}> aberta</label></div>
+      <div class="times"><input type="time" id="st${i}" value="${d.start}" aria-label="Abre ${DAYS_FULL[i]}"> às <input type="time" id="en${i}" value="${d.end}" aria-label="Fecha ${DAYS_FULL[i]}"></div>
+      <label class="toggle peak" for="pk${i}"><input type="checkbox" id="pk${i}" ${d.peak?"checked":""}> dia de pico</label>`;
+    el.appendChild(box);
+    box.querySelector(`#open${i}`).addEventListener("change",e=>{d.open=e.target.checked;S.plan=null;renderDays();update()});
+    box.querySelector(`#st${i}`).addEventListener("change",e=>{d.start=e.target.value;update()});
+    box.querySelector(`#en${i}`).addEventListener("change",e=>{d.end=e.target.value;update()});
+    box.querySelector(`#pk${i}`).addEventListener("change",e=>{d.peak=e.target.checked;S.plan=null;update()});
+  });
+}
+
+/* ---------- Passo 2: equipe ---------- */
+function renderTeam(){
+  const el=document.getElementById("team");el.innerHTML="";
+  S.team.forEach((n,i)=>{
+    const r=document.createElement("div");r.className="person";
+    r.innerHTML=`<input type="text" id="p${i}" value="${n.replace(/"/g,"&quot;")}" aria-label="Nome da pessoa ${i+1}"><button class="x" type="button" aria-label="Remover ${n.replace(/"/g,"&quot;")}">Remover</button>`;
+    r.querySelector("input").addEventListener("input",e=>{S.team[i]=e.target.value;renderGrid();save()});
+    r.querySelector("button").addEventListener("click",()=>{S.team.splice(i,1);if(S.plan)S.plan.splice(i,1);renderTeam();update()});
+    el.appendChild(r);
+  });
+}
+document.getElementById("addPerson").addEventListener("click",()=>{S.team.push(`Pessoa ${S.team.length+1}`);S.plan=null;renderTeam();update();const last=document.getElementById(`p${S.team.length-1}`);last&&last.select()});
+
+/* ---------- Distribuição das folgas ---------- */
+function buildPlan(){
+  const n=S.team.length, m=S.minStaff;
+  const plan=S.team.map(()=>S.days.map(d=>d.open));
+  const closedCount=S.days.filter(d=>!d.open).length;
+  const need=Math.max(0,OFFS-closedCount);
+  for(let p=0;p<n;p++){
+    for(let k=0;k<need;k++){
+      let best=-1,bestScore=-Infinity;
+      for(let j=0;j<7;j++){
+        const d=(j+p*2)%7;
+        if(!S.days[d].open||!plan[p][d])continue;
+        const present=plan.reduce((a,r)=>a+(r[d]?1:0),0);
+        const slack=present-m;
+        let score=slack*10;
+        if(S.days[d].peak)score-=25;
+        if(d===6)score+=6;
+        if(k===1&&plan[p][(d+6)%7]===false&&S.days[(d+6)%7].open)score+=2;
+        score-=j*0.01;
+        if(score>bestScore){bestScore=score;best=d}
+      }
+      if(best>=0)plan[p][best]=false;
+    }
+  }
+  return plan;
+}
+
+function ensurePlan(){
+  if(!S.plan||S.plan.length!==S.team.length){S.plan=buildPlan()}
+  S.plan.forEach(r=>S.days.forEach((d,i)=>{if(!d.open)r[i]=false}));
+}
+
+/* ---------- Passo 3: mapa ---------- */
+function renderGrid(){
+  ensurePlan();
+  const t=document.getElementById("grid");
+  const dh=S.dayHours;
+  let h=`<thead><tr><th scope="col" style="text-align:left;padding-left:12px">Equipe</th>`;
+  S.days.forEach((d,i)=>{h+=`<th scope="col" class="${d.peak&&d.open?"peak-col":""}">${DAYS[i]}${d.peak&&d.open?" ★":""}<br><span style="font-weight:500">${d.open?fmtH(hoursOf(d)):"fechada"}</span></th>`});
+  h+=`<th scope="col">Horas</th></tr></thead><tbody>`;
+  S.team.forEach((name,p)=>{
+    const work=S.plan[p].filter(Boolean).length;
+    const wh=work*dh;
+    h+=`<tr><td class="name">${esc(name)||"Sem nome"}</td>`;
+    S.days.forEach((d,i)=>{
+      if(!d.open){h+=`<td class="cell"><button class="closed" type="button" disabled>fechada</button></td>`;return}
+      const w=S.plan[p][i];
+      h+=`<td class="cell"><button type="button" class="${w?"work":"off"}" data-p="${p}" data-d="${i}" aria-label="${esc(name)}, ${DAYS_FULL[i]}: ${w?"trabalha":"folga"}">${w?"trabalha":"folga"}</button></td>`;
+    });
+    h+=`<td class="hrs ${wh>WEEK_LIMIT?"bad":""}">${fmtH(wh)}</td></tr>`;
+  });
+  h+=`<tr class="cover"><td class="name">Na empresa</td>`;
+  S.days.forEach((d,i)=>{
+    if(!d.open){h+=`<td><span class="pill mute">fechada</span></td>`;return}
+    const present=S.plan.reduce((a,r)=>a+(r[i]?1:0),0);
+    const needH=hoursOf(d)*S.minStaff, haveH=present*Math.min(dh,hoursOf(d));
+    const ok=present>=S.minStaff&&haveH>=needH-0.01;
+    h+=`<td><span class="pill ${ok?"ok":"warn"}">${present} ${present===1?"pessoa":"pessoas"}</span></td>`;
+  });
+  h+=`<td></td></tr></tbody>`;
+  t.innerHTML=h;
+  t.querySelectorAll("button[data-p]").forEach(b=>b.addEventListener("click",()=>{
+    const p=+b.dataset.p,d=+b.dataset.d;S.plan[p][d]=!S.plan[p][d];renderGrid();renderAlerts();renderSummary();save();
+  }));
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderSummary(){
+  const openH=S.days.reduce((a,d)=>a+hoursOf(d),0);
+  const coverH=openH*S.minStaff;
+  const needed=Math.ceil(coverH/WEEK_LIMIT - 1e-9);
+  const have=S.team.length;
+  const el=document.getElementById("summary");
+  const diff=have-needed;
+  el.innerHTML=`
+    <div class="stat"><div class="k">Horas de loja aberta</div><div class="v">${fmtH(openH)}</div><div class="s">por semana, somando todos os dias</div></div>
+    <div class="stat"><div class="k">A Conta da Escala</div><div class="v">${needed} ${needed===1?"pessoa":"pessoas"}</div><div class="s">${fmtH(openH)} × ${S.minStaff} na empresa = ${fmtH(coverH)} ÷ 42 = ${fmtN(coverH/WEEK_LIMIT)}, arredondado para cima</div></div>
+    <div class="stat ${diff<0?"alert":"good"}"><div class="k">Sua equipe hoje</div><div class="v">${have} ${have===1?"pessoa":"pessoas"}</div><div class="s">${diff<0?`Faltam ${-diff} para cobrir a semana sem hora extra`:diff===0?"Equipe na medida certa":`Folga de ${diff} ${diff===1?"pessoa":"pessoas"} para cobrir férias e imprevistos`}</div></div>`;
+}
+
+function renderAlerts(){
+  const out=getAlerts();
+  const el=document.getElementById("alerts");
+  el.innerHTML=out.length?out.map(t=>`<li>${esc(t)}</li>`).join(""):`<li class="ok">${OK_MSG}</li>`;
+}
+const OK_MSG="Tudo certo: cada pessoa tem 2 folgas, ninguém passa de 42 horas e todos os dias estão cobertos.";
+function getAlerts(){
+  const out=[];const dh=S.dayHours;
+  S.team.forEach((name,p)=>{
+    const offs=S.plan[p].filter(x=>!x).length;
+    const nm=name||"Sem nome";
+    if(offs<OFFS)out.push(`${nm} está com ${offs} ${offs===1?"folga":"folgas"} na semana. A nova regra pede 2.`);
+    const wh=S.plan[p].filter(Boolean).length*dh;
+    if(wh>WEEK_LIMIT)out.push(`${nm} soma ${fmtH(wh)} na semana, acima do limite de 42 horas.`);
+  });
+  S.days.forEach((d,i)=>{
+    if(!d.open)return;
+    const present=S.plan.reduce((a,r)=>a+(r[i]?1:0),0);
+    const dayH=hoursOf(d);
+    if(present<S.minStaff){out.push(`${DAYS_FULL[i]}: ${present} ${present===1?"pessoa":"pessoas"} para ${S.minStaff} vagas na empresa.`);return}
+    const needH=dayH*S.minStaff, haveH=present*Math.min(dh,dayH);
+    if(haveH<needH-0.01)out.push(`${DAYS_FULL[i]}: a empresa abre ${fmtH(dayH)} e cada pessoa trabalha até ${fmtH(dh)}. Faltam ${fmtH(needH-haveH)} de cobertura. Turnos escalonados (uma pessoa abre, outra fecha) ou mais gente resolvem.`);
+    else if(dayH>dh)out.push(`${DAYS_FULL[i]}: a empresa abre ${fmtH(dayH)}, mais que a jornada de ${fmtH(dh)}. Monte turnos escalonados: uma pessoa abre, outra fecha.`);
+  });
+  if(S.days[6].open){
+    const noSun=S.team.filter((_,p)=>S.plan[p][6]).length;
+    if(noSun===S.team.length&&S.team.length)out.push("Ninguém folga no domingo. A regra pede o domingo como folga preferencial: vale fazer um rodízio de domingos no mês.");
+  }
+  return out;
+}
+
+/* ---------- Salvar em PDF ---------- */
+const clock=t=>{const[h,m]=(t||"0:0").split(":").map(Number);return m?`${h}h${String(m).padStart(2,"0")}`:`${h}h`};
+function buildPdf(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+  const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+  const BROWN=[90,62,43], CARAMEL=[168,120,74], CREAM=[250,241,231], SOFT=[241,226,207], OFF=[239,230,218], INK=[59,42,30], MUTED=[111,90,72], WARN=[163,86,29];
+  const M=14;
+  doc.setFillColor(...CREAM);doc.rect(0,0,W,30,"F");
+  doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(...CARAMEL);
+  doc.text("PRISCILLA GUEDES MENTORIA",M,10);
+  doc.setFontSize(20);doc.setTextColor(...BROWN);
+  doc.text("Mapa da Escala 5x2"+(S.company?"  ·  "+S.company:""),M,19);
+  doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...MUTED);
+  doc.text("Regra a partir de 16/12/2026: até 42 horas por semana, 2 folgas semanais, domingo como folga preferencial.",M,25.5);
+
+  const openH=S.days.reduce((a,d)=>a+hoursOf(d),0), coverH=openH*S.minStaff, needed=Math.ceil(coverH/WEEK_LIMIT-1e-9), have=S.team.length;
+  let y=38;
+  doc.setFontSize(10);doc.setTextColor(...INK);
+  const sum=[
+    ["Horas de empresa aberta",`${fmtH(openH)} por semana`],
+    ["A Conta da Escala",`${fmtH(openH)} × ${S.minStaff} = ${fmtH(coverH)} ÷ 42 = ${fmtN(coverH/WEEK_LIMIT)}, ou seja, ${needed} ${needed===1?"pessoa":"pessoas"}`],
+    ["Equipe hoje",`${have} ${have===1?"pessoa":"pessoas"}${have<needed?`  (faltam ${needed-have})`:""}`],
+    ["Jornada usada",`${fmtH(S.dayHours)} por dia, por pessoa`]
+  ];
+  const colW=(W-2*M)/4;
+  sum.forEach(([k,v],i)=>{
+    const x=M+i*colW;
+    doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(...MUTED);doc.text(k.toUpperCase(),x,y);
+    doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...INK);
+    doc.text(doc.splitTextToSize(v,colW-4),x,y+5);
+  });
+
+  const head=[["Equipe",...S.days.map((d,i)=>`${DAYS[i]}${d.peak&&d.open?" (pico)":""}\n${d.open?`${clock(d.start)} às ${clock(d.end)}`:"fechada"}`),"Horas"]];
+  const body=S.team.map((name,p)=>{
+    const wh=S.plan[p].filter(Boolean).length*S.dayHours;
+    return [name||"Sem nome",...S.days.map((d,i)=>!d.open?"fechada":(S.plan[p][i]?"trabalha":"FOLGA")),fmtH(wh)];
+  });
+  const cover=["Na empresa",...S.days.map((d,i)=>{if(!d.open)return "";const n=S.plan.reduce((a,r)=>a+(r[i]?1:0),0);return `${n} ${n===1?"pessoa":"pessoas"}`}),""];
+  doc.autoTable({
+    head, body, foot:[cover], startY:y+16, margin:{left:M,right:M},
+    theme:"grid",
+    styles:{font:"helvetica",fontSize:9,halign:"center",valign:"middle",textColor:INK,lineColor:[230,214,195],lineWidth:.2,cellPadding:2.4},
+    headStyles:{fillColor:BROWN,textColor:[255,250,244],fontStyle:"bold",fontSize:8.5},
+    footStyles:{fillColor:SOFT,textColor:BROWN,fontStyle:"bold"},
+    columnStyles:{0:{halign:"left",fontStyle:"bold",cellWidth:42},8:{fontStyle:"bold",cellWidth:20}},
+    didParseCell:c=>{
+      if(c.section!=="body")return;
+      if(c.cell.raw==="FOLGA"){c.cell.styles.fillColor=OFF;c.cell.styles.textColor=MUTED;c.cell.styles.fontStyle="bold"}
+      else if(c.cell.raw==="fechada"){c.cell.styles.textColor=[170,150,130]}
+      else if(c.cell.raw==="trabalha"){c.cell.styles.fillColor=SOFT}
+      if(c.column.index===8&&parseFloat(c.cell.raw)>WEEK_LIMIT)c.cell.styles.textColor=WARN;
+    }
+  });
+  y=doc.lastAutoTable.finalY+8;
+
+  const alerts=getAlerts();
+  doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(...BROWN);
+  doc.text(alerts.length?"Pontos de atenção":"Situação da escala",M,y);y+=5;
+  doc.setFont("helvetica","normal");doc.setFontSize(9);
+  (alerts.length?alerts:[OK_MSG]).forEach(a=>{
+    const lines=doc.splitTextToSize("- "+a,W-2*M);
+    if(y+lines.length*4.2>H-20){doc.addPage();y=M}
+    doc.setTextColor(...(alerts.length?WARN:[63,122,79]));doc.text(lines,M,y);y+=lines.length*4.2+1;
+  });
+
+  const pages=doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){
+    doc.setPage(i);
+    doc.setDrawColor(230,214,195);doc.line(M,H-15,W-M,H-15);
+    doc.setFontSize(7.5);doc.setTextColor(...MUTED);
+    doc.text(doc.splitTextToSize("Ferramenta de organização, não orientação jurídica. Intervalo, férias, acordo coletivo e banco de horas mudam os detalhes: confirme com a sua contadora. O decreto de regulamentação ainda pode trazer ajustes.",W-2*M-70),M,H-10.5);
+    doc.setFont("helvetica","bold");doc.setTextColor(...BROWN);
+    doc.text("Priscilla Guedes Mentoria · @priguedesoficial",W-M,H-10.5,{align:"right"});
+    doc.setFont("helvetica","normal");
+  }
+  return doc.output("blob");
+}
+const slug=s=>(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+(function(){
+  const btn=document.getElementById("pdfBtn"),st=document.getElementById("copied");
+  if(!window.jspdf)return;
+  btn.hidden=false;
+  btn.addEventListener("click",()=>{
+    let blob;
+    try{blob=buildPdf()}catch(e){st.textContent="Não consegui montar o PDF. Recarregue a página e tente de novo.";return}
+    const name=`escala-5x2${S.company?"-"+slug(S.company):""}.pdf`;
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);st.textContent="PDF salvo.";
+  });
+})();
+
+function textPlan(){
+  let s=`ESCALA DA SEMANA${S.company?" · "+S.company.toUpperCase():""} (modelo 5x2)\n\n`;
+  S.team.forEach((name,p)=>{
+    const offs=S.days.map((d,i)=>(!S.plan[p][i])?DAYS[i]:null).filter(Boolean);
+    s+=`${name||"Sem nome"}: folga ${offs.join(" e ")}\n`;
+  });
+  s+="\nQualquer troca, combine com antecedência. Obrigada, equipe!";
+  return s;
+}
+document.getElementById("copyBtn").addEventListener("click",()=>{
+  const txt=textPlan();const ta=document.getElementById("copytext");const st=document.getElementById("copied");
+  ta.value=txt;
+  const fallback=()=>{ta.hidden=false;ta.focus();ta.select();st.textContent="Texto selecionado abaixo: copie e cole no WhatsApp."};
+  try{navigator.clipboard.writeText(txt).then(()=>{ta.hidden=true;st.textContent="Escala copiada. É só colar no grupo da equipe."},fallback)}catch(e){fallback()}
+});
+document.getElementById("regen").addEventListener("click",()=>{S.plan=null;update()});
+
+const minEl=document.getElementById("minStaff"),dhEl=document.getElementById("dayHours");
+minEl.value=S.minStaff;dhEl.value=S.dayHours;
+const coEl=document.getElementById("company");
+const showCompany=()=>{document.getElementById("companyTitle").textContent=S.company?" · "+S.company:""};
+coEl.value=S.company||"";showCompany();
+coEl.addEventListener("input",()=>{S.company=coEl.value.trim();showCompany();save()});
+minEl.addEventListener("change",()=>{S.minStaff=Math.max(1,Math.round(+minEl.value||1));minEl.value=S.minStaff;S.plan=null;update()});
+dhEl.addEventListener("change",()=>{S.dayHours=Math.min(10,Math.max(4,+dhEl.value||8));dhEl.value=S.dayHours;update()});
+
+function update(){renderGrid();renderSummary();renderAlerts();save()}
+renderDays();renderTeam();update();
+
+/* ===== Cadastro =====
+   Mesmo Google Forms da ferramenta "Compra com estratégia": os contatos caem na mesma planilha.
+   Para separar por ferramenta, crie no formulário uma pergunta "Ferramenta" e cole o código dela em "origem". */
+const FORM={
+  url:'https://docs.google.com/forms/d/e/1FAIpQLSfRWPZgKUJTnITkxr0KCPQxVPyDad2fNqxR-7WY--SaP2qzOg/formResponse',
+  cel:'entry.2043570853',
+  mail:'entry.8338373',
+  origem:'' // ex.: 'entry.333' (opcional)
+};
+const CHAVE='pri_mapa_escala_liberado';
+const $=s=>document.querySelector(s);
+function liberar(){document.body.classList.add('liberado')}
+try{if(localStorage.getItem(CHAVE))liberar()}catch(e){}
+$('#gate').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const cel=$('#cel').value.replace(/\D/g,''),mail=$('#mail').value.trim();
+  const erro=$('#erro');
+  if(cel.length<10||cel.length>13){erro.textContent='Confira o WhatsApp: coloque o DDD e o número.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){erro.textContent='Confira o e-mail.';return}
+  if(!$('#aceite').checked){erro.textContent='Marque a autorização para continuar.';return}
+  erro.textContent='';
+  if(FORM.url){
+    const d=new FormData();d.append(FORM.cel,cel);d.append(FORM.mail,mail);
+    if(FORM.origem)d.append(FORM.origem,'Mapa da Escala 5x2');
+    fetch(FORM.url,{method:'POST',mode:'no-cors',body:d}).catch(()=>{});
+  }
+  try{localStorage.setItem(CHAVE,'1')}catch(e){}
+  liberar();window.scrollTo({top:$('#passo1').offsetTop-10,behavior:'smooth'});
+});
+</script>
+</body>
+</html>
