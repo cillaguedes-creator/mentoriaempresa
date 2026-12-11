@@ -760,7 +760,7 @@
       <span style="font-size:11px;padding:4px 12px;border-radius:99px;background:var(--gold-ultra-pale);border:1px solid var(--gold-pale);color:var(--gold);">⏱ 10 a 15 minutos</span>
       <span style="font-size:11px;padding:4px 12px;border-radius:99px;background:var(--gold-ultra-pale);border:1px solid var(--gold-pale);color:var(--gold);">📊 12 dimensões avaliadas</span>
       <span style="font-size:11px;padding:4px 12px;border-radius:99px;background:var(--gold-ultra-pale);border:1px solid var(--gold-pale);color:var(--gold);">🎯 Resultado imediato</span>
-      <span style="font-size:11px;padding:4px 12px;border-radius:99px;background:var(--gold-ultra-pale);border:1px solid var(--gold-pale);color:var(--gold);">💾 Salve e compare antes e depois</span>
+      <span style="font-size:11px;padding:4px 12px;border-radius:99px;background:var(--gold-ultra-pale);border:1px solid var(--gold-pale);color:var(--gold);">💾 Respostas salvas automaticamente</span>
     </div>
   </div>
 
@@ -872,7 +872,7 @@
   </div>
 
   <!-- SNAPSHOT / ANTES E DEPOIS -->
-  <div class="snapshot-section">
+  <div class="snapshot-section" style="display:none">
     <div class="section-eyebrow">Antes e depois da mentoria</div>
     <div class="section-title">Registro da sua evolução</div>
     <p style="font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:0;">Salve o diagnóstico de entrada e repita ao final das 12 semanas. O sistema calcula automaticamente sua evolução.</p>
@@ -901,23 +901,12 @@
 
   <!-- SAVE SECTION -->
   <div class="save-section no-print">
-    <div class="save-title">Salvar seu diagnóstico</div>
-    <p class="save-subtitle">Selecione uma data e clique em salvar. As informações do negócio preenchidas acima serão incluídas automaticamente.</p>
-    <div class="name-input-row">
-      <input type="date" class="date-input" id="diag-date" style="flex:1;min-width:0;" />
-    </div>
+    <div class="save-title">Guardar ou recomeçar</div>
+    <p class="save-subtitle">Salve o seu diagnóstico em PDF para consultar depois, ou recomece do zero.</p>
+    <input type="date" id="diag-date" hidden>
     <div class="btn-row">
-      <button class="btn-gold" onclick="saveSnapshot('before')">
-        📌 Registrar como diagnóstico inicial
-      </button>
-      <button class="btn-gold" onclick="saveSnapshot('after')">
-        🏆 Registrar como diagnóstico final
-      </button>
-      <button class="btn-outline" onclick="saveHTML()">
-        💾 Salvar arquivo HTML
-      </button>
       <button class="btn-outline" onclick="exportPDF()">
-        🖨️ Imprimir / Salvar PDF
+        🖨️ Salvar em PDF / Imprimir
       </button>
       <button class="btn-outline" onclick="resetAll()">
         ↺ Reiniciar
