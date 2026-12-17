@@ -1,0 +1,267 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Meu 2027 em uma página</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: ficha de planejamento de uma página; entradas à esquerda, resultado à direita no desktop; empilhado no celular. A página final imprime sozinha. */
+:root{
+  --bg:#FAF1E7; --paper:#FEF8F1; --ink:#5A3E2B; --soft:#7D6552; --line:#E6D3BB;
+  --accent:#C69C6D; --tan:#D2B48C; --dark:#5A3E2B; --on-dark:#FAF1E7;
+  --warn:#9A4A2E; --warn-bg:#F6E1D6; --ok:#5E7A4E;
+  --c-custo:#B4A18F; --c-var:#D2B48C; --c-fixo:#C69C6D; --c-lucro:#5A3E2B;
+  --serif:'EB Garamond',Georgia,serif; --sans:'Jost',system-ui,sans-serif; --hand:'Caveat',cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#2A1F17; --paper:#33261C; --ink:#F4E9DC; --soft:#CDB9A3; --line:#4A3828;
+  --accent:#D9AE7C; --tan:#B89668; --dark:#1F1711; --on-dark:#F4E9DC;
+  --warn:#F0A88A; --warn-bg:#4A2A1E; --ok:#B7CFA4;
+  --c-custo:#8C7A6A; --c-var:#B89668; --c-fixo:#D9AE7C; --c-lucro:#F4E9DC; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#2A1F17; --paper:#33261C; --ink:#F4E9DC; --soft:#CDB9A3; --line:#4A3828;
+  --accent:#D9AE7C; --tan:#B89668; --dark:#1F1711; --on-dark:#F4E9DC;
+  --warn:#F0A88A; --warn-bg:#4A2A1E; --ok:#B7CFA4;
+  --c-custo:#8C7A6A; --c-var:#B89668; --c-fixo:#D9AE7C; --c-lucro:#F4E9DC; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-inline:20px;padding-block:36px 56px;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--soft);font-weight:500}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,6vw,54px);line-height:1.04;margin:0;text-wrap:balance}
+h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+.lede{margin:0;color:var(--soft);max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.card h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:500;font-size:15px}
+.field small{color:var(--soft);font-size:13.5px;line-height:1.45}
+.input{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden}
+.input span{padding:0 12px;color:var(--soft);font-size:15px;font-weight:400}
+.input input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--sans);font-size:18px;font-weight:400;padding:11px 12px;font-variant-numeric:tabular-nums}
+.input input:focus{outline:none}
+.input:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.group{display:flex;flex-direction:column;gap:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.group-title{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+.result{background:var(--dark);color:var(--on-dark);border-radius:8px;padding:26px 24px;display:flex;flex-direction:column;gap:16px}
+.result .label{font-size:12px;letter-spacing:.24em;text-transform:uppercase;opacity:.75;font-weight:500}
+.big{font-family:var(--serif);font-weight:600;font-size:clamp(48px,9vw,72px);line-height:1;font-variant-numeric:tabular-nums}
+.price{font-family:var(--serif);font-style:italic;font-weight:500;font-size:30px;color:var(--accent);font-variant-numeric:tabular-nums}
+.bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.12)}
+.bar i{display:block;height:100%}
+.legend{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;font-size:14px;align-items:center;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%}
+.legend .v{text-align:right;font-weight:400}
+.alert{background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:12px 14px;font-size:14.5px;font-weight:400}
+.note{font-family:var(--hand);font-size:24px;line-height:1.2;color:var(--accent);margin:0}
+.formula{display:flex;flex-direction:column;gap:12px}
+.formula ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.eq{font-family:var(--serif);font-size:20px;background:var(--bg);border-left:3px solid var(--tan);padding:10px 14px;border-radius:4px;overflow-x:auto}
+.check .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.check .row .field{flex:1 1 160px}
+.verdict{font-size:15.5px;font-weight:400;line-height:1.5}
+.verdict b{font-family:var(--serif);font-size:22px}
+footer{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-top:1px solid var(--line);padding-top:20px}
+footer a{color:var(--ink);font-weight:500;text-decoration-color:var(--accent);text-underline-offset:3px}
+.muted{color:var(--soft);font-size:13.5px}
+
+/* ===== Cadastro (porta de entrada) ===== */
+.gate,.gate *{box-sizing:border-box}
+.gate{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px 20px;max-width:560px;width:100%}
+.gate .g-k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
+.gate h2{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.15;margin:0 0 8px}
+.gate h2 em{color:var(--accent)}
+.gate p{margin:0;color:var(--soft)}
+.gate label.campo{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
+.gate input[type=text],.gate input[type=tel],.gate input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.gate .ok{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;color:var(--soft);cursor:pointer}
+.gate .ok input{margin-top:3px;flex:0 0 auto;accent-color:var(--accent)}
+.gate button{width:100%;margin-top:18px;border:0;background:var(--dark);color:var(--on-dark);font:500 16px var(--sans);padding:14px;border-radius:30px;cursor:pointer}
+.gate .erro{color:var(--warn);font-size:14px;margin-top:10px;min-height:1em}
+.proxima{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+.proxima h2{font-family:var(--serif);font-weight:600;font-size:26px;margin:0 0 6px}
+.proxima p{color:var(--soft);margin:0 0 14px}
+.proxima a{display:inline-block;background:var(--dark);color:var(--on-dark);text-decoration:none;padding:13px 22px;border-radius:30px;font-weight:500}
+body:not(.liberado) .wrap > .grid,body:not(.liberado) .wrap > section,body:not(.liberado) .wrap > .proxima{display:none!important}
+.liberado .gate{display:none}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media (max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.lev{display:flex;flex-direction:column;gap:14px}
+.lev .row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center}
+.lev input[type=range]{width:100%;accent-color:var(--accent)}
+.lev output{font-variant-numeric:tabular-nums;font-weight:500;min-width:4.5em;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;background:var(--bg);font-weight:400}
+.chips input{accent-color:var(--accent)}
+.page{background:#fff;color:#3b2a1d;border:1px solid var(--line);border-radius:8px;padding:30px 28px;display:flex;flex-direction:column;gap:14px}
+.page h2{font-family:var(--serif);font-weight:600;font-size:30px;margin:0;color:#5A3E2B}
+.page h2 em{color:#B5793F}
+.page .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;border-bottom:1px solid #E6D3BB;padding:10px 0;font-size:16px}
+.page .ln b{font-family:var(--serif);font-size:22px;font-variant-numeric:tabular-nums;color:#5A3E2B}
+.page .ln.hi b{color:#B5793F;font-size:28px}
+.page textarea{width:100%;min-height:96px;font:16px/1.5 var(--sans);border:1px solid #E6D3BB;border-radius:6px;padding:10px;background:#FEF8F1;color:#3b2a1d}
+.page .sig{font-family:var(--hand);font-size:28px;color:#B5793F;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns button{border:0;background:var(--dark);color:var(--on-dark);font:500 16px var(--sans);padding:13px 22px;border-radius:30px;cursor:pointer}
+@media print{body{background:#fff}.wrap>*:not(#pagina){display:none!important}#pagina .btns{display:none}#pagina{border:0;padding:0}.page textarea{border:0;background:#fff;resize:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Planejamento · @priguedesoficial</span>
+    <h1>Meu 2027 em <em>uma página</em></h1>
+    <p class="lede">Antes de escrever qualquer meta, responda: quanto eu preciso lucrar para viver bem, ter qualidade de vida, não surtar e manter a empresa crescendo de forma saudável? A partir dessa resposta, a conta anda de trás para frente até virar um número que dá para acompanhar todo dia. Os valores abaixo são um exemplo: troque pelos números do seu negócio.</p>
+  </header>
+
+  <form class="gate" id="gate" novalidate>
+    <div class="g-k">Acesso gratuito</div>
+    <h2>Libere o seu <em>2027 em uma página</em></h2>
+    <p>Deixe seu nome, seu WhatsApp e seu melhor e-mail para montar agora o seu planejamento de 2027.</p>
+    <label class="campo" for="nome">Seu nome</label>
+    <input id="nome" type="text" autocomplete="name" placeholder="Seu nome" required>
+    <label class="campo" for="cel">WhatsApp com DDD</label>
+    <input id="cel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999" required>
+    <label class="campo" for="mail">Seu melhor e-mail</label>
+    <input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required>
+    <label class="ok"><input type="checkbox" id="aceite" required> <span>Autorizo a Priscilla Guedes a me enviar conteúdos e novidades por WhatsApp e e-mail. Posso pedir para sair a qualquer momento.</span></label>
+    <div class="erro" id="erro" role="alert"></div>
+    <button type="submit">Quero montar o meu 2027</button>
+  </form>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="t-dados">
+      <h2 id="t-dados">1. A pergunta que vem antes da meta</h2>
+      <div class="field">
+        <label for="lucro">Lucro que eu quero por mês</label>
+        <div class="input"><span>R$</span><input id="lucro" type="text" inputmode="decimal" value="8.000,00"></div>
+        <small>O que precisa sobrar na empresa depois de pagar todas as contas, inclusive o seu pró-labore. É o dinheiro da reserva, do reinvestimento e da tranquilidade.</small>
+      </div>
+      <div class="group">
+        <span class="group-title">2. Os números de hoje</span>
+        <div class="field">
+          <label for="margem">Minha margem de lucro</label>
+          <div class="input"><input id="margem" type="text" inputmode="decimal" value="10"><span>%</span></div>
+          <small>De cada R$ 100 vendidos, quanto sobra no fim do mês. Se você ainda não sabe, use 10% como ponto de partida e descubra o seu número em janeiro.</small>
+        </div>
+        <div class="two">
+          <div class="field"><label for="ticket">Ticket médio</label><div class="input"><span>R$</span><input id="ticket" type="text" inputmode="decimal" value="200,00"></div><small>Faturamento do mês ÷ número de vendas.</small></div>
+          <div class="field"><label for="dias">Dias de venda por mês</label><div class="input"><input id="dias" type="text" inputmode="numeric" value="25"><span>dias</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="result" aria-live="polite" aria-labelledby="t-res">
+      <span class="label" id="t-res">A sua meta de verdade</span>
+      <div class="big" id="pdia">–</div>
+      <div class="price" id="pdia-tx">vendas por dia</div>
+      <div class="legend" id="conta"></div>
+      <div id="alerta" class="alert" hidden></div>
+      <p class="note">A meta deixou de ser "vender mais". Virou um número que você acompanha todo dia.</p>
+    </section>
+  </div>
+
+  <section class="card lev" aria-labelledby="t-lev">
+    <h2 id="t-lev">3. E se o número assustar? Escolha a alavanca</h2>
+    <p class="muted" style="margin:0">Mexa nas alavancas e veja quantas vendas por dia você precisa com cada uma.</p>
+    <div class="field">
+      <label for="l-ticket">Aumentar o ticket médio (kit, combinação, peça complementar)</label>
+      <div class="row"><input id="l-ticket" type="range" min="0" max="50" step="5" value="0"><output id="o-ticket">+0%</output></div>
+    </div>
+    <div class="field">
+      <label for="l-margem">Melhorar a margem (preço, compra e despesa)</label>
+      <div class="row"><input id="l-margem" type="range" min="0" max="10" step="1" value="0"><output id="o-margem">+0 ponto</output></div>
+    </div>
+    <div class="verdict" id="v-lev"></div>
+  </section>
+
+  <section class="card" id="pagina" aria-labelledby="t-pag">
+    <div class="page">
+      <h2 id="t-pag">Meu 2027 em <em>uma página</em></h2>
+      <div class="ln"><span>Lucro que eu quero por mês</span><b id="p-lucro">–</b></div>
+      <div class="ln"><span>Minha margem de lucro</span><b id="p-margem">–</b></div>
+      <div class="ln"><span>Faturamento necessário por mês</span><b id="p-fat">–</b></div>
+      <div class="ln"><span>Ticket médio</span><b id="p-ticket">–</b></div>
+      <div class="ln hi"><span>Vendas por dia</span><b id="p-dia">–</b></div>
+      <div class="field">
+        <span class="group-title" style="color:#7D6552">A alavanca que eu vou mexer primeiro</span>
+        <div class="chips" role="radiogroup">
+          <label><input type="radio" name="alav" value="Ticket médio" checked> Ticket médio</label>
+          <label><input type="radio" name="alav" value="Margem"> Margem</label>
+          <label><input type="radio" name="alav" value="Número de vendas"> Número de vendas</label>
+        </div>
+      </div>
+      <label class="group-title" style="color:#7D6552" for="acoes">3 ações para janeiro</label>
+      <textarea id="acoes" placeholder="1.&#10;2.&#10;3."></textarea>
+      <p class="sig">Pri Guedes</p>
+      <div class="btns"><button type="button" id="imprimir">Salvar em PDF ou imprimir</button></div>
+    </div>
+  </section>
+
+  <div class="proxima">
+    <h2>Quer fazer essa conta com os números reais do seu negócio?</h2>
+    <p>Me chama no WhatsApp e a gente conversa sobre a mentoria Meu Negócio em Ordem.</p>
+    <a href="https://wa.me/5521975558000?text=Oi%2C%20Pri!%20Montei%20o%20meu%202027%20em%20uma%20p%C3%A1gina%20e%20quero%20fazer%20essa%20conta%20com%20voc%C3%AA." target="_blank" rel="noopener">Quero conversar</a>
+  </div>
+
+  <footer>
+    <p class="note" style="font-size:26px">Meta sem número vira desejo. Começa pelo lucro, e o resto da conta aparece.</p>
+    <span class="muted">Ferramenta educativa criada por Priscilla Guedes. Os resultados são estimativas a partir dos números que você informou.</span>
+    <a href="https://www.instagram.com/priguedesoficial/" target="_blank" rel="noopener">Quer levar gestão para o seu negócio? Siga @priguedesoficial</a>
+  </footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function num(id){const s=$(id).value.trim().replace(/\s/g,"").replace(/R\$/,"");if(!s)return 0;
+  const n=s.includes(",")?s.replace(/\./g,"").replace(",","."):(/^\d{1,3}(\.\d{3})+$/.test(s)?s.replace(/\./g,""):s);const v=parseFloat(n);return isFinite(v)?v:0}
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const n1=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:1});
+function calc(){
+  const lucro=num("lucro"),m=num("margem"),t=num("ticket"),d=num("dias")||1;
+  const al=$("alerta");al.hidden=true;
+  if(m<=0||t<=0||lucro<=0){al.hidden=false;al.textContent="Preencha o lucro, a margem e o ticket médio com valores maiores que zero.";$("pdia").textContent="–";return}
+  const fat=lucro/(m/100),vm=fat/t,vd=vm/d;
+  $("pdia").textContent=n1(Math.ceil(vd*10)/10);
+  $("conta").innerHTML=`<i class="dot" style="background:var(--tan)"></i><span>Faturamento por mês</span><span class="v">${brl(fat)}</span>
+  <i class="dot" style="background:var(--accent)"></i><span>Faturamento no ano</span><span class="v">${brl(fat*12)}</span>
+  <i class="dot" style="background:var(--on-dark)"></i><span>Vendas por mês</span><span class="v">${Math.ceil(vm)}</span>`;
+  if(m>40){al.hidden=false;al.textContent="Margem acima de 40% é rara no varejo. Confira se você não está usando a margem bruta (antes das despesas)."}
+  const lt=+$("l-ticket").value,lm=+$("l-margem").value;
+  $("o-ticket").textContent="+"+lt+"%";$("o-margem").textContent="+"+lm+(lm===1?" ponto":" pontos");
+  const t2=t*(1+lt/100),m2=m+lm,fat2=lucro/(m2/100),vd2=fat2/t2/d;
+  $("v-lev").innerHTML=(lt||lm)?`Com ticket de <b>${brl(t2)}</b> e margem de <b>${n1(m2)}%</b>, você precisa de <b>${n1(Math.ceil(vd2*10)/10)}</b> vendas por dia, em vez de ${n1(Math.ceil(vd*10)/10)}. O mesmo lucro, com menos esforço de venda.`:`Arraste as alavancas acima para comparar.`;
+  $("p-lucro").textContent=brl(lucro);$("p-margem").textContent=n1(m)+"%";$("p-fat").textContent=brl(fat);$("p-ticket").textContent=brl(t);$("p-dia").textContent=n1(Math.ceil(vd*10)/10);
+}
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));
+$("imprimir").addEventListener("click",()=>window.print());
+calc();
+</script>
+
+<script>
+/* ===== Cadastro =====
+   Mesmo Google Forms das outras ferramentas (Leads das Ferramentas). */
+(function(){
+  const FORM={
+  url:'https://docs.google.com/forms/d/e/1FAIpQLSceYfd-ugumupCKaOK9AzULuim47NCPGrgZ_niKNXmgNCHeRw/formResponse', // Leads das Ferramentas
+  nome:'entry.2037215943',cel:'entry.973610940',mail:'entry.410506330',origem:'entry.2011454647'
+};
+  const CHAVE='pri_2027_liberado';
+  const $=id=>document.getElementById(id);
+  function liberar(){document.body.classList.add('liberado')}
+  try{if(localStorage.getItem(CHAVE))liberar()}catch(e){}
+  $('gate').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const nome=$('nome').value.trim();
+    const cel=$('cel').value.replace(/\D/g,''),mail=$('mail').value.trim(),erro=$('erro');
+    if(nome.length<2){erro.textContent='Conta pra mim o seu nome.';return}
+    if(cel.length<10||cel.length>13){erro.textContent='Confira o WhatsApp: coloque o DDD e o número.';return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){erro.textContent='Confira o e-mail.';return}
+    if(!$('aceite').checked){erro.textContent='Marque a autorização para continuar.';return}
+    erro.textContent='';
+    const d=new FormData();d.append(FORM.nome,nome);d.append(FORM.cel,cel);d.append(FORM.mail,mail);d.append(FORM.origem,'Meu 2027 em uma página');
+    fetch(FORM.url,{method:'POST',mode:'no-cors',body:d}).catch(()=>{});
+    try{localStorage.setItem(CHAVE,'1')}catch(e){}
+    liberar();window.scrollTo({top:0,behavior:'smooth'});
+  });
+})();
+</script>
+</body></html>
